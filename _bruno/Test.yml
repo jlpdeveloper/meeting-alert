@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: meetings-alert.local/test
+  url: meetings-alert.local:8080/test/
   auth: inherit
 
 settings:
