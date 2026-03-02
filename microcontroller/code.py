@@ -8,6 +8,8 @@ from os import getenv
 
 from adafruit_httpserver import JSONResponse, Request, Server
 
+PORT = 8080
+
 # Get WiFi details, ensure these are setup in settings.toml
 ssid = getenv("CIRCUITPY_WIFI_SSID")
 password = getenv("CIRCUITPY_WIFI_PASSWORD")
@@ -38,6 +40,7 @@ time.sleep(1)
 # --- mDNS setup ---
 mdns_server = mdns.Server(wifi.radio)
 mdns_server.hostname = "meetings-alert"
+mdns_server.advertise_service(service_type="_http", protocol="_tcp", port=PORT)
 
 print("mDNS hostname: meetings-alert.local")
 
@@ -61,4 +64,4 @@ def cpu_information_handler(request: Request):
 server.headers = {
     "Access-Control-Allow-Origin": "*",
 }
-server.serve_forever(str(wifi.radio.ipv4_address))
+server.serve_forever(str(wifi.radio.ipv4_address), port=PORT)
