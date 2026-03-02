@@ -1,0 +1,9 @@
+[project]
+name = "microcontroller"
+version = "0.1.0"
+description = "a simple http server"
+requires-python = ">=3.13"
+dependencies = [
+    "adafruit-circuitpython-httpserver>=4.8.0",
+    "circuitpython-stubs>=10.1.3",
+]
