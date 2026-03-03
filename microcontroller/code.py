@@ -9,6 +9,7 @@ from os import getenv
 from adafruit_httpserver import JSONResponse, Request, Server
 
 PORT = 8080
+STATUS = 'OFF'
 
 # Get WiFi details, ensure these are setup in settings.toml
 ssid = getenv("CIRCUITPY_WIFI_SSID")
@@ -36,7 +37,6 @@ time.sleep(1)
 pixel.fill((0, 0, 0))
 time.sleep(1)
 
-
 # --- mDNS setup ---
 mdns_server = mdns.Server(wifi.radio)
 mdns_server.hostname = "meetings-alert"
@@ -50,16 +50,52 @@ server = Server(pool, debug=True)
 
 
 @server.route("/test", append_slash=True)
-def cpu_information_handler(request: Request):
+def test(request: Request):
     """
     Return the current CPU temperature, frequency, and voltage as JSON.
     """
 
     data = {
-     "hello": "world"
+        "hello": "world"
     }
 
     return JSONResponse(request, data)
+
+@server.route("/color", methods=["GET"])
+def get_color(request: Request):
+    global STATUS
+    return JSONResponse(request, {"color": STATUS})
+
+
+@server.route("/color", methods=["POST"])
+def post_color(request: Request):
+    color = request.form.get('color')
+    if color not in ['green', 'red', 'off']:
+        return JSONResponse(request, {"error": "color parameter is required"}, status=400)
+    toggle_led(color)
+    return JSONResponse(request, {"message": "color changed successfully"}, status=200)
+
+
+def toggle_led(color: str):
+    global STATUS
+    if color is 'green':
+        pixel.fill((0, 32, 0))
+        STATUS = 'GREEN'
+        time.sleep(1)
+        pixel.fill((0, 0, 0))
+        time.sleep(1)
+        pixel.fill((0, 32, 0))
+    elif color is 'red':
+        pixel.fill((32, 0, 0))
+        STATUS = 'RED'
+        time.sleep(1)
+        pixel.fill((0, 0, 0))
+        time.sleep(1)
+        pixel.fill((32, 0, 0))
+    else:
+        pixel.fill((0, 0, 0))
+        STATUS = 'OFF'
+
 
 server.headers = {
     "Access-Control-Allow-Origin": "*",
