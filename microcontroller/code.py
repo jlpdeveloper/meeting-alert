@@ -6,7 +6,7 @@ import neopixel
 import time
 from os import getenv
 
-from adafruit_httpserver import JSONResponse, Request, Server
+from adafruit_httpserver import JSONResponse, Request, Server, BAD_REQUEST_400
 
 PORT = 8080
 STATUS = 'OFF'
@@ -69,11 +69,12 @@ def get_color(request: Request):
 
 @server.route("/color", methods=["POST"])
 def post_color(request: Request):
-    color = request.form.get('color')
+    r = request.json()
+    color = r.get('color')
     if color not in ['green', 'red', 'off']:
-        return JSONResponse(request, {"error": "color parameter is required"}, status=400)
+        return JSONResponse(request, {"error": "color parameter is required"}, status=BAD_REQUEST_400)
     toggle_led(color)
-    return JSONResponse(request, {"message": "color changed successfully"}, status=200)
+    return JSONResponse(request, {"message": "color changed successfully"})
 
 
 def toggle_led(color: str):
