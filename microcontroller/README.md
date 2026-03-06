@@ -1,4 +1,31 @@
+# Meeting Alert Microcontroller
 
+This project implements a simple HTTP server on a CircuitPython-based microcontroller to control an RGB LED for meeting status alerts.
+
+## API Documentation
+
+The server runs on port `8080` and is accessible via mDNS at `meetings-alert.local`.
+
+### Endpoints
+
+- **GET `/test/`**
+  - Returns a simple JSON response: `{"hello": "world"}`.
+- **GET `/color`**
+  - Returns the current LED status: `{"color": "GREEN" | "RED" | "OFF"}`.
+- **POST `/color`**
+  - Changes the LED color.
+  - **Body (JSON):** `{"color": "green" | "red" | "off"}`.
+- **GET `/cpu-information/`**
+  - Returns CPU temperature, frequency, and voltage.
+
+## Configuration
+
+Ensure your `settings.toml` file contains the following WiFi credentials:
+
+```toml
+CIRCUITPY_WIFI_SSID = "your-ssid"
+CIRCUITPY_WIFI_PASSWORD = "your-password"
+```
 
 ## Notes
 - This uses `CircuitPython 10.x`
