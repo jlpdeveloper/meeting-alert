@@ -1,0 +1,46 @@
+info:
+  name: Get Info
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: meetings-alert.local:8080/cpu-information
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: meetings-alert.local:8080/cpu-information
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: connection
+          value: close
+        - name: content-type
+          value: application/json
+        - name: access-control-allow-origin
+          value: "*"
+        - name: content-length
+          value: "62"
+      body:
+        type: json
+        data: |-
+          {
+            "frequency": 240000000,
+            "voltage": null,
+            "temperature": 38
+          }
+
+docs: |-
+  # Get Information
+
+  Gets frequency, voltage, and temperature of the chip

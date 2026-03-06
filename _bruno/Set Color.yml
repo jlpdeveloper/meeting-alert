@@ -1,0 +1,65 @@
+info:
+  name: Set Color
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: meetings-alert.local:8080/color
+  body:
+    type: json
+    data: |-
+      {
+        "color": "off"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: meetings-alert.local:8080/color
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "color": "red"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: connection
+          value: close
+        - name: content-type
+          value: application/json
+        - name: access-control-allow-origin
+          value: "*"
+        - name: content-length
+          value: "41"
+      body:
+        type: json
+        data: |-
+          {
+            "message": "color changed successfully"
+          }
+
+docs: |-
+  # Set Color
+
+  Sets the color of the LED on the chip
+
+  See Example for successful body and response
+
+  ## Valid Values
+  The LED control supports 3 states
+
+  - red
+  - green
+  - off
