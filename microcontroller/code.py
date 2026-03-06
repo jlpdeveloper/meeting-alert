@@ -3,6 +3,7 @@ import socketpool
 import wifi
 import mdns
 import neopixel
+import microcontroller
 import time
 from os import getenv
 
@@ -76,6 +77,19 @@ def post_color(request: Request):
     toggle_led(color)
     return JSONResponse(request, {"message": "color changed successfully"})
 
+@server.route("/cpu-information", append_slash=True)
+def cpu_information_handler(request: Request):
+    """
+    Return the current CPU temperature, frequency, and voltage as JSON.
+    """
+
+    data = {
+        "temperature": microcontroller.cpu.temperature,
+        "frequency": microcontroller.cpu.frequency,
+        "voltage": microcontroller.cpu.voltage,
+    }
+
+    return JSONResponse(request, data)
 
 def toggle_led(color: str):
     global STATUS
