@@ -37,6 +37,13 @@ you must remove the following lines from `settings.toml`
 CIRCUITPY_WEB_API_PASSWORD = "passw0rd"
 CIRCUITPY_WEB_API_PORT = 80
 ```
+
+## Required Libraries
+From the `adafruit-circuitpython-bundle-10.x-mpy-20260226` library bundle:
+- `adafruit_httpserver` directory
+- `adafruit_pixelbuf.mpy` file
+- `neopixel.mpy` file
+
 ## Links
 - [mDNS Library](https://docs.circuitpython.org/en/latest/shared-bindings/mdns/)
 - [CircuitPython Libraries](https://circuitpython.org/libraries)
