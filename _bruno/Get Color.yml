@@ -1,0 +1,44 @@
+info:
+  name: Get Color
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: meetings-alert.local:8080/color
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: meetings-alert.local:8080/color
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: connection
+          value: close
+        - name: content-type
+          value: application/json
+        - name: access-control-allow-origin
+          value: "*"
+        - name: content-length
+          value: "16"
+      body:
+        type: json
+        data: |-
+          {
+            "color": "RED"
+          }
+
+docs: |-
+  # Get Color
+
+  Gets the color status of the LED
