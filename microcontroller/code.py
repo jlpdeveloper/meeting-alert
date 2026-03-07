@@ -74,6 +74,8 @@ def post_color(request: Request):
         r = request.json()
     except ValueError:
         return JSONResponse(request, {"error": "malformed JSON"}, status=BAD_REQUEST_400)
+    if r is None:
+        return JSONResponse(request, {"error": "missing JSON body"}, status=BAD_REQUEST_400)
     color = r.get('color')
     if color not in ['green', 'red', 'off']:
         return JSONResponse(request, {"error": "color parameter is required"}, status=BAD_REQUEST_400)
