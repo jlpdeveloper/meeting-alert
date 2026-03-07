@@ -52,10 +52,6 @@ server = Server(pool, debug=True)
 
 @server.route("/test", append_slash=True)
 def test(request: Request):
-    """
-    Return the current CPU temperature, frequency, and voltage as JSON.
-    """
-
     data = {
         "hello": "world"
     }
