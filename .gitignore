@@ -1,6 +1,5 @@
 .idea
 .venv
 **/.idea
-desktop/
 .idea/
-desktop
+__pycache__
