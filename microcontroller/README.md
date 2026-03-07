@@ -48,5 +48,5 @@ From the `adafruit-circuitpython-bundle-10.x-mpy-20260226` library bundle:
 - [mDNS Library](https://docs.circuitpython.org/en/latest/shared-bindings/mdns/)
 - [CircuitPython Libraries](https://circuitpython.org/libraries)
 - [CircuitPython Http Server](https://docs.circuitpython.org/projects/httpserver/en/latest/examples.html#server-with-mdns)
-- [Adafruit QT Py S3 Guid](https://learn.adafruit.com/adafruit-qt-py-esp32-s3)
+- [Adafruit QT Py S3 Guide](https://learn.adafruit.com/adafruit-qt-py-esp32-s3)
 - [Adafruit QT Py S3 Datasheet](https://www.adafruit.com/product/5700)
