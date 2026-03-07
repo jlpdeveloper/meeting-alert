@@ -96,19 +96,20 @@ def cpu_information_handler(request: Request):
 
 def toggle_led(color: str):
     global STATUS
+    interval = 0.25
     if color == 'green':
         pixel.fill((0, 32, 0))
         STATUS = 'GREEN'
-        time.sleep(1)
+        time.sleep(interval)
         pixel.fill((0, 0, 0))
-        time.sleep(1)
+        time.sleep(interval)
         pixel.fill((0, 32, 0))
     elif color == 'red':
         pixel.fill((32, 0, 0))
         STATUS = 'RED'
-        time.sleep(1)
+        time.sleep(interval)
         pixel.fill((0, 0, 0))
-        time.sleep(1)
+        time.sleep(interval)
         pixel.fill((32, 0, 0))
     else:
         pixel.fill((0, 0, 0))
@@ -117,5 +118,7 @@ def toggle_led(color: str):
 
 server.headers = {
     "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
+    "Access-Control-Allow-Headers": "Content-Type",
 }
 server.serve_forever(str(wifi.radio.ipv4_address), port=PORT)
