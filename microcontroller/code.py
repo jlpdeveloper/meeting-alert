@@ -70,7 +70,10 @@ def get_color(request: Request):
 
 @server.route("/color", methods=["POST"])
 def post_color(request: Request):
-    r = request.json()
+    try:
+        r = request.json()
+    except ValueError:
+        return JSONResponse(request, {"error": "malformed JSON"}, status=BAD_REQUEST_400)
     color = r.get('color')
     if color not in ['green', 'red', 'off']:
         return JSONResponse(request, {"error": "color parameter is required"}, status=BAD_REQUEST_400)
@@ -93,14 +96,14 @@ def cpu_information_handler(request: Request):
 
 def toggle_led(color: str):
     global STATUS
-    if color is 'green':
+    if color == 'green':
         pixel.fill((0, 32, 0))
         STATUS = 'GREEN'
         time.sleep(1)
         pixel.fill((0, 0, 0))
         time.sleep(1)
         pixel.fill((0, 32, 0))
-    elif color is 'red':
+    elif color == 'red':
         pixel.fill((32, 0, 0))
         STATUS = 'RED'
         time.sleep(1)
