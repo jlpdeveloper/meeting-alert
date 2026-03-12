@@ -9,10 +9,13 @@ public class MicActivityMonitor : IAudioSessionEventsHandler, IDisposable
 {
     private readonly MMDeviceEnumerator deviceEnumerator;
     private readonly List<AudioSessionControl> sessionControls = new();
+    private readonly List<AudioSessionManager> sessionManagers = new();
+    private readonly List<MMDevice> captureDevices = new();
+    private readonly object lockObject = new();
 
     public event Action<bool>? MicActiveChanged;
 
-    private bool isMicActive;
+    public bool IsMicActive { get; private set; }
 
     public MicActivityMonitor()
     {
@@ -22,30 +25,38 @@ public class MicActivityMonitor : IAudioSessionEventsHandler, IDisposable
 
     private void Initialize()
     {
-        foreach (var device in deviceEnumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
+        lock (lockObject)
         {
-            AudioSessionManager sessionManager;
-            try
+            foreach (var device in deviceEnumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
             {
-                sessionManager = device.AudioSessionManager;
-                if (sessionManager == null) continue;
-            }
-            catch (Exception)
-            {
-                continue;
-            }
+                captureDevices.Add(device);
+                AudioSessionManager sessionManager;
+                try
+                {
+                    sessionManager = device.AudioSessionManager;
+                    if (sessionManager == null) continue;
+                    sessionManagers.Add(sessionManager);
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
 
-            for (int i = 0; i < sessionManager.Sessions.Count; i++)
-            {
-                RegisterSession(sessionManager.Sessions[i]);
-            }
+                for (int i = 0; i < sessionManager.Sessions.Count; i++)
+                {
+                    RegisterSession(sessionManager.Sessions[i]);
+                }
 
-            sessionManager.OnSessionCreated += (s, e) =>
-            {
-                var session = new AudioSessionControl(e);
-                RegisterSession(session);
-                RecalculateMicState();
-            };
+                sessionManager.OnSessionCreated += (s, e) =>
+                {
+                    lock (lockObject)
+                    {
+                        var session = new AudioSessionControl(e);
+                        RegisterSession(session);
+                    }
+                    RecalculateMicState();
+                };
+            }
         }
 
         RecalculateMicState();
@@ -61,23 +72,26 @@ public class MicActivityMonitor : IAudioSessionEventsHandler, IDisposable
     {
         bool active = false;
 
-        foreach (var session in sessionControls)
+        lock (lockObject)
         {
-            try
+            foreach (var session in sessionControls)
             {
-                if (session.State == AudioSessionState.AudioSessionStateActive)
+                try
                 {
-                    active = true;
-                    break;
+                    if (session.State == AudioSessionState.AudioSessionStateActive)
+                    {
+                        active = true;
+                        break;
+                    }
                 }
+                catch (Exception) { }
             }
-            catch (Exception) { }
         }
 
-        if (active != isMicActive)
+        if (active != IsMicActive)
         {
-            isMicActive = active;
-            MicActiveChanged?.Invoke(isMicActive);
+            IsMicActive = active;
+            MicActiveChanged?.Invoke(IsMicActive);
         }
     }
 
@@ -99,14 +113,30 @@ public class MicActivityMonitor : IAudioSessionEventsHandler, IDisposable
 
     public void Dispose()
     {
-        foreach (var session in sessionControls)
+        lock (lockObject)
         {
-            try
+            foreach (var session in sessionControls)
             {
-                session.UnRegisterEventClient(this);
-                session.Dispose();
+                try
+                {
+                    session.UnRegisterEventClient(this);
+                    session.Dispose();
+                }
+                catch { }
             }
-            catch { }
+            sessionControls.Clear();
+
+            foreach (var manager in sessionManagers)
+            {
+                try { manager.Dispose(); } catch { }
+            }
+            sessionManagers.Clear();
+
+            foreach (var device in captureDevices)
+            {
+                try { device.Dispose(); } catch { }
+            }
+            captureDevices.Clear();
         }
 
         deviceEnumerator.Dispose();

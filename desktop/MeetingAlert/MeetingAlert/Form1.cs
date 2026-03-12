@@ -34,6 +34,7 @@ public partial class Form1 : Form
         
         // Initial state sync
         SyncWithServer();
+        OnMicActiveChanged(micMonitor.IsMicActive);
     }
 
     private ContextMenuStrip CreateContextMenu()
