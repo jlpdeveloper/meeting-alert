@@ -2,7 +2,6 @@
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using System.Threading;
 
 namespace MeetingAlert;
 
@@ -10,7 +9,6 @@ public class MeetingAlertClient : IDisposable
 {
     private readonly HttpClient httpClient;
     private readonly string baseUrl;
-    private readonly SemaphoreSlim semaphore = new(1, 1);
 
     public MeetingAlertClient(string baseUrl = "http://meetings-alert.local:8080/color")
     {
@@ -25,7 +23,6 @@ public class MeetingAlertClient : IDisposable
 
     public async Task SetColorAsync(string color)
     {
-        await semaphore.WaitAsync();
         try
         {
             Console.WriteLine($"Setting color to {color}");
@@ -47,15 +44,10 @@ public class MeetingAlertClient : IDisposable
         {
             Console.WriteLine($"Error setting color: {ex}");
         }
-        finally
-        {
-            semaphore.Release();
-        }
     }
 
     public async Task<string?> GetColorAsync()
     {
-        await semaphore.WaitAsync();
         try
         {
             var response = await httpClient.GetFromJsonAsync<ColorResponse>(baseUrl);
@@ -66,16 +58,11 @@ public class MeetingAlertClient : IDisposable
             Console.WriteLine($"Error getting color: {ex}");
             return null;
         }
-        finally
-        {
-            semaphore.Release();
-        }
     }
 
     public void Dispose()
     {
         httpClient.Dispose();
-        semaphore.Dispose();
         GC.SuppressFinalize(this);
     }
 
