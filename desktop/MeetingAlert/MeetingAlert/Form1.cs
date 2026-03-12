@@ -1,4 +1,6 @@
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace MeetingAlert;
@@ -8,6 +10,10 @@ public partial class Form1 : Form
     private readonly MicActivityMonitor micMonitor;
     private readonly MeetingAlertClient apiClient;
     private readonly NotifyIcon trayIcon;
+    private readonly Dictionary<string, Icon> statusIcons = new();
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern bool DestroyIcon(IntPtr handle);
 
     public Form1()
     {
@@ -15,6 +21,11 @@ public partial class Form1 : Form
 
         micMonitor = new MicActivityMonitor();
         apiClient = new MeetingAlertClient();
+
+        // Initialize status icons
+        statusIcons["red"] = CreateCircleIcon(Color.Red);
+        statusIcons["green"] = CreateCircleIcon(Color.LimeGreen);
+        statusIcons["off"] = CreateCircleIcon(Color.Gray);
 
         trayIcon = new NotifyIcon
         {
@@ -66,7 +77,43 @@ public partial class Form1 : Form
 
     private async void SetColor(string color)
     {
+        UpdateIcon(color);
         await apiClient.SetColorAsync(color);
+    }
+
+    private void UpdateIcon(string color)
+    {
+        if (statusIcons.TryGetValue(color, out var icon))
+        {
+            trayIcon.Icon = icon;
+            this.Icon = icon;
+        }
+        else if (color == "off") // In case "off" mapping is needed elsewhere
+        {
+            UpdateIcon("off");
+        }
+    }
+
+    private Icon CreateCircleIcon(Color color)
+    {
+        using var bitmap = new Bitmap(32, 32);
+        using (var g = Graphics.FromImage(bitmap))
+        {
+            g.Clear(Color.Transparent);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using var brush = new SolidBrush(color);
+            g.FillEllipse(brush, 4, 4, 24, 24);
+        }
+        
+        IntPtr hIcon = bitmap.GetHicon();
+        try
+        {
+            return (Icon)Icon.FromHandle(hIcon).Clone();
+        }
+        finally
+        {
+            DestroyIcon(hIcon);
+        }
     }
 
     private async void SyncWithServer()
@@ -74,6 +121,7 @@ public partial class Form1 : Form
         var color = await apiClient.GetColorAsync();
         if (color != null)
         {
+            UpdateIcon(color);
             trayIcon.ShowBalloonTip(3000, "Synced", $"Server status: {color}", ToolTipIcon.Info);
         }
         else
@@ -110,6 +158,10 @@ public partial class Form1 : Form
         }
         else
         {
+            foreach (var icon in statusIcons.Values)
+            {
+                icon.Dispose();
+            }
             trayIcon.Dispose();
             micMonitor.Dispose();
             apiClient.Dispose();

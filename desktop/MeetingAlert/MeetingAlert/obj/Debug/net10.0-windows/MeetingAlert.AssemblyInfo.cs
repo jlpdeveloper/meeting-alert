@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MeetingAlert")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cbd38d002d1657f69efde50ffd8e985259e82289")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+23a4c645c6dcad923ada07335b56940e741828e8")]
 [assembly: System.Reflection.AssemblyProductAttribute("MeetingAlert")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MeetingAlert")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
