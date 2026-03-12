@@ -35,6 +35,31 @@ dotnet run --project MeetingAlert
 
 The application will start minimized to the system tray. Look for the application icon to manage your status.
 
+## Deployment
+
+### Build for Production
+
+To create a production-ready executable:
+
+```bash
+dotnet publish -c Release
+```
+
+The output will be in `MeetingAlert\bin\Release\net10.0-windows\publish\`.
+
+### Setup with Windows Task Scheduler
+
+To ensure the monitor starts automatically when you log in:
+
+1. Open **Task Scheduler**.
+2. Click **Create Basic Task...** in the Actions pane.
+3. **Name**: `Meeting Alert Monitor`.
+4. **Trigger**: Select **When I log on**.
+5. **Action**: Select **Start a program**.
+6. **Program/script**: Browse to `MeetingAlert.exe` in the publish folder.
+7. **Finish**.
+8. (Recommended) Right-click the new task, select **Properties**, go to the **Conditions** tab, and uncheck **Start the task only if the computer is on AC power** to ensure it runs on laptops.
+
 ## Development
 
 The project is structured into three main components:
