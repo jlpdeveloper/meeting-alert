@@ -9,6 +9,7 @@ public class MeetingAlertClient : IDisposable
 {
     private readonly HttpClient httpClient;
     private readonly string baseUrl;
+    private readonly bool disposeHttpClient;
 
     public MeetingAlertClient(string baseUrl = "http://meetings-alert.local:8080/color")
     {
@@ -19,6 +20,14 @@ public class MeetingAlertClient : IDisposable
         httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("MeetingAlert/1.0");
         httpClient.DefaultRequestVersion = System.Net.HttpVersion.Version11;
         httpClient.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+        disposeHttpClient = true;
+    }
+
+    public MeetingAlertClient(HttpClient httpClient, string baseUrl = "http://meetings-alert.local:8080/color")
+    {
+        this.httpClient = httpClient;
+        this.baseUrl = baseUrl;
+        disposeHttpClient = false;
     }
 
     public async Task SetColorAsync(string color)
@@ -62,7 +71,10 @@ public class MeetingAlertClient : IDisposable
 
     public void Dispose()
     {
-        httpClient.Dispose();
+        if (disposeHttpClient)
+        {
+            httpClient.Dispose();
+        }
         GC.SuppressFinalize(this);
     }
 
