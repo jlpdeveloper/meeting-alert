@@ -72,17 +72,35 @@ public partial class Form1 : Form
 
     private void OnMicActiveChanged(bool active)
     {
+        if (InvokeRequired)
+        {
+            BeginInvoke(() => OnMicActiveChanged(active));
+            return;
+        }
+
         SetColor(active ? "red" : "green");
     }
 
     private async void SetColor(string color)
     {
+        if (InvokeRequired)
+        {
+            BeginInvoke(() => SetColor(color));
+            return;
+        }
+
         UpdateIcon(color);
         await apiClient.SetColorAsync(color);
     }
 
     private void UpdateIcon(string color)
     {
+        if (InvokeRequired)
+        {
+            BeginInvoke(() => UpdateIcon(color));
+            return;
+        }
+
         if (statusIcons.TryGetValue(color, out var icon))
         {
             trayIcon.Icon = icon;
