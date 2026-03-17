@@ -1,6 +1,10 @@
 .idea
 .venv
 **/.idea
-desktop/
 .idea/
-desktop
+__pycache__
+bin/
+obj/
+Debug/
+*.user
+*.user
