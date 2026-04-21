@@ -6,11 +6,16 @@ import neopixel
 import microcontroller
 import time
 from os import getenv
-
+from digitalio import DigitalInOut, Direction
 from adafruit_httpserver import JSONResponse, Request, Server, BAD_REQUEST_400
 
 PORT = 8080
 STATUS = 'OFF'
+RED_PORT = DigitalInOut(board.A0)
+RED_PORT.direction = Direction.OUTPUT
+GREEN_PORT = DigitalInOut(board.A1)
+GREEN_PORT.direction = Direction.OUTPUT
+
 
 # Get WiFi details, ensure these are setup in settings.toml
 ssid = getenv("CIRCUITPY_WIFI_SSID")
@@ -95,22 +100,23 @@ def cpu_information_handler(request: Request):
 def toggle_led(color: str):
     global STATUS
     interval = 0.25
+    GREEN_PORT.value = False
+    RED_PORT.value = False
     if color == 'green':
-        pixel.fill((0, 32, 0))
+        GREEN_PORT.value = True
         STATUS = 'GREEN'
         time.sleep(interval)
-        pixel.fill((0, 0, 0))
+        GREEN_PORT.value = False
         time.sleep(interval)
-        pixel.fill((0, 32, 0))
+        GREEN_PORT.value = True
     elif color == 'red':
-        pixel.fill((32, 0, 0))
+        RED_PORT.value = True
         STATUS = 'RED'
         time.sleep(interval)
-        pixel.fill((0, 0, 0))
+        RED_PORT.value = False
         time.sleep(interval)
-        pixel.fill((32, 0, 0))
+        RED_PORT.value = True
     else:
-        pixel.fill((0, 0, 0))
         STATUS = 'OFF'
 
 
